@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Eclipse Robotics | VEX U</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM CDNs -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel for JSX Parsing -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: black; color: white; }
+        .selection-blue::selection { background: #3b82f6; color: white; }
+        
+        /* Custom scrollbar for better tech aesthetic */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #000; }
+        ::-webkit-scrollbar-thumb { background: #222; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+    </style>
+</head>
+<body class="selection-blue">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Custom Component wrapper for Lucide Icons
+        const Icon = ({ name, size = 24, className = "" }) => {
+            return <i data-lucide={name} style={{ width: size, height: size }} className={`inline-block ${className}`}></i>;
+        };
+
+        const App = () => {
+            const [activeTab, setActiveTab] = useState('home');
+            const [scrolled, setScrolled] = useState(false);
+            const [selectedTier, setSelectedTier] = useState(null);
+            const [showConfirmation, setShowConfirmation] = useState(false);
+
+            // Global scroll listener
+            useEffect(() => {
+                const handleScroll = () => setScrolled(window.scrollY > 50);
+                window.addEventListener('scroll', handleScroll);
+                return () => window.removeEventListener('scroll', handleScroll);
+            }, []);
+
+            // Refresh icons whenever tab changes or component updates
+            useEffect(() => {
+                if (window.lucide) {
+                    window.lucide.createIcons();
+                }
+            });
+
+            const changeTab = (tab) => {
+                setActiveTab(tab);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            };
+
+            const handleTierSelect = (tierName) => {
+                setSelectedTier(tierName);
+                setShowConfirmation(true);
+                setTimeout(() => {
+                    setShowConfirmation(false);
+                    changeTab('contact');
+                }, 1500);
+            };
+
+            const EclipseLogo = ({ className = "w-12 h-12" }) => (
+                <svg viewBox="0 0 400 200" className={className} fill="currentColor">
+                    <path d="M115,75 C115,30 160,10 230,10 C185,25 155,50 155,75 L115,75 Z" />
+                    <path d="M115,125 C115,170 160,190 230,190 C185,175 155,150 155,125 L115,125 Z" />
+                    <circle cx="130" cy="50" r="1.5" fill="white" />
+                    <circle cx="140" cy="35" r="1.2" fill="white" />
+                    <circle cx="125" cy="65" r="1" fill="white" />
+                    <circle cx="135" cy="145" r="1.5" fill="white" />
+                    <circle cx="148" cy="165" r="1.2" fill="white" />
+                    <circle cx="128" cy="135" r="1" fill="white" />
+                    <text x="65" y="112" fontFamily="Arial Black, sans-serif" fontWeight="900" fontSize="54" letterSpacing="-3" style={{ fontStyle: 'italic' }}>ECLIPSE</text>
+                </svg>
+            );
+
+            const sponsorshipTiers = [
+                { name: "Lunar Partner", price: "$500", color: "border-slate-500", benefits: ["Logo on website", "IG shoutout", "Shirt mention", "Quarterly updates"] },
+                { name: "Solar Champion", price: "$1,500", color: "border-blue-500", featured: true, benefits: ["Logo on V5 Robot", "Team jerseys", "CV book access", "IG Grid spotlight"] },
+                { name: "Eclipse Elite", price: "$3,500+", color: "border-purple-500", benefits: ["Large Prime Logo", "Title sponsorship", "Product feedback", "VIP Pit access", "Worlds Recognition"] }
+            ];
+
+            const mockIGPosts = [
+                { id: 1, url: 'https://images.unsplash.com/photo-1531746790731-6c087fecd05a?auto=format&fit=crop&q=80&w=800', likes: 142 },
+                { id: 2, url: 'https://images.unsplash.com/photo-1581092160562-40aa08e78837?auto=format&fit=crop&q=80&w=800', likes: 215 },
+                { id: 3, url: 'https://images.unsplash.com/photo-1561144443-f559f010caac?auto=format&fit=crop&q=80&w=800', likes: 189 },
+                { id: 4, url: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?auto=format&fit=crop&q=80&w=800', likes: 256 },
+            ];
+
+            return (
+                <div className="min-h-screen bg-black text-white overflow-x-hidden">
+                    {/* NAVIGATION */}
+                    <nav className={`fixed top-0 w-full z-50 transition-all duration-500 ${scrolled ? 'bg-black/80 backdrop-blur-xl py-3 border-b border-white/10' : 'bg-transparent py-6'}`}>
+                        <div className="max-w-7xl mx-auto px-6 flex justify-between items-center">
+                            <div className="flex items-center space-x-2 cursor-pointer group" onClick={() => changeTab('home')}>
+                                <div className="text-white group-hover:text-blue-400 transition-colors">
+                                    <EclipseLogo className="h-10 w-auto" />
+                                </div>
+                                <span className="hidden sm:block text-xl font-black tracking-tighter ml-2 uppercase italic">VEX <span className="text-blue-500">U</span></span>
+                            </div>
+                            <div className="hidden md:flex space-x-8 text-[10px] font-black uppercase tracking-[0.2em]">
+                                {['home', 'team', 'sponsorship', 'contact'].map((item) => (
+                                    <button key={item} onClick={() => changeTab(item)} className={`transition-all hover:text-blue-400 ${activeTab === item ? 'text-blue-400' : 'text-gray-500'}`}>
+                                        {item}
+                                    </button>
+                                ))}
+                            </div>
+                            <div className="flex items-center gap-4">
+                                <Icon name="instagram" size={18} className="text-gray-400 hover:text-pink-500 cursor-pointer" />
+                                <button onClick={() => changeTab('sponsorship')} className="bg-blue-600 hover:bg-blue-500 text-white px-5 py-2 rounded-full text-[10px] font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg shadow-blue-600/20">
+                                    Sponsor
+                                </button>
+                            </div>
+                        </div>
+                    </nav>
+
+                    {/* TOAST */}
+                    {showConfirmation && (
+                        <div className="fixed top-24 left-1/2 -translate-x-1/2 z-[60] w-full max-w-sm px-6">
+                            <div className="bg-blue-600 text-white p-4 rounded-2xl shadow-2xl flex items-center gap-3 border border-blue-400 backdrop-blur-md">
+                                <Icon name="check-circle" size={24} />
+                                <div>
+                                    <p className="font-bold text-sm">Tier Selected</p>
+                                    <p className="text-xs text-blue-100">Preparing {selectedTier} details...</p>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    <main>
+                        {activeTab === 'home' && (
+                            <>
+                                {/* HERO */}
+                                <div className="relative min-h-screen flex items-center justify-center pt-20">
+                                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,_rgba(37,99,235,0.1),transparent_70%)]"></div>
+                                    <div className="max-w-7xl mx-auto px-6 relative z-10 text-center">
+                                        <div className="inline-flex items-center space-x-2 bg-white/5 border border-white/10 px-4 py-1.5 rounded-full mb-8 backdrop-blur-sm">
+                                            <span className="text-[10px] font-black text-blue-400 tracking-[0.3em] uppercase">Status: Designing 2026 fleet</span>
+                                        </div>
+                                        <div className="flex justify-center mb-8">
+                                            <EclipseLogo className="w-64 md:w-96 h-auto text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.1)]" />
+                                        </div>
+                                        <h1 className="text-5xl md:text-8xl font-black mb-6 tracking-tighter uppercase italic leading-none">
+                                            Total <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 to-purple-500">Engineering</span>
+                                        </h1>
+                                        <p className="text-lg md:text-xl text-gray-500 max-w-2xl mx-auto mb-12 font-medium">Collegiate innovation, custom fabrication, and autonomous mastery.</p>
+                                        <div className="flex flex-col sm:flex-row items-center justify-center gap-6">
+                                            <button onClick={() => changeTab('team')} className="group bg-white text-black font-black px-10 py-5 rounded-2xl flex items-center gap-2 hover:bg-blue-500 hover:text-white transition-all active:scale-95 shadow-2xl">
+                                                Meet the Engineers <Icon name="chevron-right" size={20} />
+                                            </button>
+                                            <button onClick={() => changeTab('sponsorship')} className="bg-white/5 border border-white/10 text-white font-black px-10 py-5 rounded-2xl flex items-center gap-2 hover:bg-white/10 transition-all active:scale-95">Support Our Mission</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* STATS */}
+                                <section className="py-32 bg-black">
+                                    <div className="max-w-7xl mx-auto px-6">
+                                        <div className="flex flex-col md:flex-row justify-between items-end mb-20 gap-8 border-l-4 border-blue-600 pl-8">
+                                            <div className="max-w-2xl text-left">
+                                                <h2 className="text-4xl md:text-5xl font-black mb-4 uppercase italic">VEX U Standards</h2>
+                                                <p className="text-gray-500 text-lg">We don't just build robots; we engineer competitive platforms.</p>
+                                            </div>
+                                            <div className="flex gap-6">
+                                                <div className="text-center p-6 rounded-3xl bg-zinc-900 border border-white/5 min-w-[120px]">
+                                                    <div className="text-4xl font-black text-blue-500">02</div>
+                                                    <div className="text-[10px] text-gray-500 uppercase tracking-widest font-black">Robots</div>
+                                                </div>
+                                                <div className="text-center p-6 rounded-3xl bg-zinc-900 border border-white/5 min-w-[120px]">
+                                                    <div className="text-4xl font-black text-purple-500">15"</div>
+                                                    <div className="text-[10px] text-gray-500 uppercase tracking-widest font-black">Limit</div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                                            {[
+                                                { icon: "cpu", title: "Precision Fab", desc: "Utilizing 3D printing and CNC milling for custom components.", color: "blue" },
+                                                { icon: "zap", title: "Custom Code", desc: "Advanced PID controllers and motion profiling in PROS.", color: "purple" },
+                                                { icon: "trophy", title: "World Class", desc: "Consistently ranking among the top collegiate teams.", color: "blue" }
+                                            ].map((item, i) => (
+                                                <div key={i} className="p-10 rounded-[2.5rem] bg-zinc-900/30 border border-white/5 text-left group hover:border-blue-500/20 transition-all">
+                                                    <div className="w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-blue-500 mb-8"><Icon name={item.icon} size={28} /></div>
+                                                    <h3 className="text-2xl font-black mb-4 uppercase italic">{item.title}</h3>
+                                                    <p className="text-gray-500 leading-relaxed font-medium">{item.desc}</p>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </section>
+
+                                {/* INSTAGRAM FEED */}
+                                <section className="py-32 bg-zinc-950">
+                                    <div className="max-w-7xl mx-auto px-6">
+                                        <div className="flex justify-between items-end mb-16">
+                                            <div className="text-left">
+                                                <h2 className="text-3xl font-black flex items-center gap-3 italic uppercase tracking-tighter">
+                                                    <Icon name="instagram" className="text-pink-500" /> Latest from IG
+                                                </h2>
+                                                <p className="text-gray-500 mt-2 font-medium">Follow @eclipse_robotics for live shop updates.</p>
+                                            </div>
+                                            <a href="#" className="text-blue-400 flex items-center gap-2 font-black text-[10px] uppercase tracking-widest hover:underline">
+                                                Follow Us <Icon name="external-link" size={14} />
+                                            </a>
+                                        </div>
+                                        <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+                                            {mockIGPosts.map((post) => (
+                                                <div key={post.id} className="aspect-square bg-zinc-900 rounded-[2rem] border border-white/5 overflow-hidden relative group cursor-pointer">
+                                                    <img src={post.url} alt="Robotics" className="w-full h-full object-cover transition-all duration-700 group-hover:scale-110" />
+                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex flex-col justify-end p-6">
+                                                        <div className="flex items-center gap-4 text-xs font-black">
+                                                            <span className="flex items-center gap-1.5"><Icon name="heart" size={14} className="text-pink-500" /> {post.likes}</span>
+                                                            <span className="flex items-center gap-1.5"><Icon name="message-circle" size={14} /></span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </section>
+                            </>
+                        )}
+
+                        {activeTab === 'team' && (
+                            <div className="pt-40 pb-32 max-w-7xl mx-auto px-6 text-left min-h-screen">
+                                <h2 className="text-6xl font-black mb-16 uppercase italic tracking-tighter">The Core</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                                    <div className="p-12 bg-zinc-900/40 rounded-[3rem] border border-white/5">
+                                        <Icon name="cpu" size={40} className="text-blue-500 mb-8" />
+                                        <h3 className="text-3xl font-black mb-6 uppercase italic">Hardware Division</h3>
+                                        <p className="text-gray-400 mb-8">Specializing in high-strength mechanical assemblies and custom component fabrication.</p>
+                                        <div className="space-y-3">
+                                            {["Milling & CNC", "3D Printing", "CAD Analysis"].map(tag => (
+                                                <div key={tag} className="inline-block mr-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-black uppercase">{tag}</div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                    <div className="p-12 bg-zinc-900/40 rounded-[3rem] border border-white/5">
+                                        <Icon name="zap" size={40} className="text-purple-500 mb-8" />
+                                        <h3 className="text-3xl font-black mb-6 uppercase italic">Software Arch</h3>
+                                        <p className="text-gray-400 mb-8">Building robust control loops and autonomous pathing using custom C++ libraries.</p>
+                                        <div className="space-y-3">
+                                            {["Pure Pursuit", "PID Control", "Odometry"].map(tag => (
+                                                <div key={tag} className="inline-block mr-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 text-[10px] font-black uppercase">{tag}</div>
+                                            ))}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'sponsorship' && (
+                            <div className="pt-40 pb-32 max-w-7xl mx-auto px-6">
+                                <h2 className="text-6xl font-black mb-16 text-center uppercase italic tracking-tighter">Support</h2>
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                                    {sponsorshipTiers.map((tier, idx) => (
+                                        <div key={idx} className={`relative flex flex-col p-10 rounded-[3rem] border-2 bg-zinc-950 transition-all hover:-translate-y-4 ${tier.color} ${tier.featured ? 'scale-105 shadow-2xl' : 'opacity-80'}`}>
+                                            <h3 className="text-2xl font-black mb-2 uppercase italic">{tier.name}</h3>
+                                            <div className="text-5xl font-black mb-10 tracking-tighter">{tier.price}</div>
+                                            <div className="flex-grow space-y-5 mb-10 text-left">
+                                                {tier.benefits.map((b, i) => (
+                                                    <div key={i} className="flex items-center gap-3 text-xs text-gray-400 font-bold uppercase">
+                                                        <Icon name="shield-check" size={18} className="text-blue-500" /> {b}
+                                                    </div>
+                                                ))}
+                                            </div>
+                                            <button onClick={() => handleTierSelect(tier.name)} className={`w-full py-5 rounded-2xl font-black uppercase text-[10px] tracking-widest transition-all active:scale-95 ${tier.featured ? 'bg-blue-600 shadow-lg shadow-blue-600/30' : 'bg-white/10 hover:bg-white/20'}`}>
+                                                Select Tier
+                                            </button>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
+
+                        {activeTab === 'contact' && (
+                            <div className="pt-40 pb-32 max-w-7xl mx-auto px-6 text-center min-h-screen">
+                                <h2 className="text-6xl font-black mb-16 uppercase italic tracking-tighter">Contact</h2>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-10 max-w-4xl mx-auto text-left">
+                                    <a href="mailto:contact@eclipserobotics.edu" className="p-12 bg-zinc-900/40 rounded-[3rem] border border-white/5 hover:border-blue-500/30 transition-all">
+                                        <Icon name="mail" size={40} className="text-blue-400 mb-6" />
+                                        <div className="font-black text-2xl uppercase mb-2">Email Inquiries</div>
+                                        <div className="text-gray-500 font-bold">contact@eclipserobotics.edu</div>
+                                    </a>
+                                    <a href="#" className="p-12 bg-zinc-900/40 rounded-[3rem] border border-white/5 hover:border-pink-500/30 transition-all">
+                                        <Icon name="instagram" size={40} className="text-pink-500 mb-6" />
+                                        <div className="font-black text-2xl uppercase mb-2">Social Hub</div>
+                                        <div className="text-gray-500 font-bold">@eclipse_robotics</div>
+                                    </a>
+                                </div>
+                            </div>
+                        )}
+                    </main>
+
+                    {/* FOOTER */}
+                    <footer className="py-20 bg-black border-t border-white/5 text-center">
+                        <EclipseLogo className="h-10 w-auto text-white mx-auto mb-6" />
+                        <div className="flex justify-center gap-10 text-[10px] font-black uppercase tracking-[0.2em] text-gray-500 mb-8">
+                            <button onClick={() => changeTab('home')}>Home</button>
+                            <button onClick={() => changeTab('team')}>Team</button>
+                            <button onClick={() => changeTab('sponsorship')}>Sponsor</button>
+                        </div>
+                        <p className="text-gray-700 text-[10px] font-black tracking-[0.4em] uppercase">Collegiate Robotics // Total Engineering 2026</p>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
